@@ -1,0 +1,379 @@
+{
+  "meta": {
+    "domain": "movie",
+    "arm": "baseline",
+    "model_name": "Final_Hybrid_Model",
+    "content_branch": null,
+    "n_users": 6040,
+    "n_items": 3707,
+    "n_time_features": 5,
+    "window_L": 20,
+    "params": {
+      "total": 926795,
+      "trainable": 926795,
+      "non_trainable": 0
+    },
+    "inputs": [
+      [
+        "UserInput",
+        [
+          null,
+          1
+        ],
+        "float32"
+      ],
+      [
+        "ItemSequenceInput",
+        [
+          null,
+          20
+        ],
+        "float32"
+      ],
+      [
+        "TimeSequenceInput",
+        [
+          null,
+          20
+        ],
+        "float32"
+      ]
+    ],
+    "output": [
+      "keras_tensor_23",
+      [
+        null,
+        3707
+      ]
+    ]
+  },
+  "layers": [
+    {
+      "name": "ItemSequenceInput",
+      "class": "keras.src.layers.core.input_layer.InputLayer",
+      "output_shape": [
+        null,
+        20
+      ],
+      "params": 0,
+      "trainable_params": 0,
+      "trainable": true,
+      "supports_masking": false,
+      "inbound": [],
+      "config": {}
+    },
+    {
+      "name": "TimeSequenceInput",
+      "class": "keras.src.layers.core.input_layer.InputLayer",
+      "output_shape": [
+        null,
+        20
+      ],
+      "params": 0,
+      "trainable_params": 0,
+      "trainable": true,
+      "supports_masking": false,
+      "inbound": [],
+      "config": {}
+    },
+    {
+      "name": "ItemEmbedding",
+      "class": "keras.src.layers.core.embedding.Embedding",
+      "output_shape": [
+        null,
+        20,
+        64
+      ],
+      "params": 237248,
+      "trainable_params": 237248,
+      "trainable": true,
+      "supports_masking": true,
+      "inbound": [
+        "ItemSequenceInput"
+      ],
+      "config": {
+        "mask_zero": true,
+        "input_dim": 3707,
+        "output_dim": 64,
+        "trainable": true
+      }
+    },
+    {
+      "name": "TimeEmbedding",
+      "class": "keras.src.layers.core.embedding.Embedding",
+      "output_shape": [
+        null,
+        20,
+        16
+      ],
+      "params": 80,
+      "trainable_params": 80,
+      "trainable": true,
+      "supports_masking": true,
+      "inbound": [
+        "TimeSequenceInput"
+      ],
+      "config": {
+        "mask_zero": true,
+        "input_dim": 5,
+        "output_dim": 16,
+        "trainable": true
+      }
+    },
+    {
+      "name": "LSTM_Item",
+      "class": "keras.src.layers.rnn.lstm.LSTM",
+      "output_shape": [
+        null,
+        20,
+        64
+      ],
+      "params": 33024,
+      "trainable_params": 33024,
+      "trainable": true,
+      "supports_masking": true,
+      "inbound": [
+        "ItemEmbedding",
+        "not_equal"
+      ],
+      "config": {
+        "units": 64,
+        "return_sequences": true,
+        "activation": "tanh",
+        "dropout": 0.0,
+        "trainable": true,
+        "use_bias": true,
+        "recurrent_activation": "sigmoid"
+      }
+    },
+    {
+      "name": "LSTM_Time",
+      "class": "keras.src.layers.rnn.lstm.LSTM",
+      "output_shape": [
+        null,
+        20,
+        16
+      ],
+      "params": 2112,
+      "trainable_params": 2112,
+      "trainable": true,
+      "supports_masking": true,
+      "inbound": [
+        "TimeEmbedding",
+        "not_equal_1"
+      ],
+      "config": {
+        "units": 16,
+        "return_sequences": true,
+        "activation": "tanh",
+        "dropout": 0.0,
+        "trainable": true,
+        "use_bias": true,
+        "recurrent_activation": "sigmoid"
+      }
+    },
+    {
+      "name": "UserInput",
+      "class": "keras.src.layers.core.input_layer.InputLayer",
+      "output_shape": [
+        null,
+        1
+      ],
+      "params": 0,
+      "trainable_params": 0,
+      "trainable": true,
+      "supports_masking": false,
+      "inbound": [],
+      "config": {}
+    },
+    {
+      "name": "CombineLSTMs",
+      "class": "keras.src.layers.merging.concatenate.Concatenate",
+      "output_shape": [
+        null,
+        20,
+        80
+      ],
+      "params": 0,
+      "trainable_params": 0,
+      "trainable": true,
+      "supports_masking": true,
+      "inbound": [
+        "LSTM_Item",
+        "LSTM_Time"
+      ],
+      "config": {
+        "axis": 2,
+        "trainable": true
+      }
+    },
+    {
+      "name": "UserEmbedding",
+      "class": "keras.src.layers.core.embedding.Embedding",
+      "output_shape": [
+        null,
+        1,
+        64
+      ],
+      "params": 386560,
+      "trainable_params": 386560,
+      "trainable": true,
+      "supports_masking": false,
+      "inbound": [
+        "UserInput"
+      ],
+      "config": {
+        "mask_zero": false,
+        "input_dim": 6040,
+        "output_dim": 64,
+        "trainable": true
+      }
+    },
+    {
+      "name": "Attention",
+      "class": "keras.src.layers.attention.attention.Attention",
+      "output_shape": [
+        null,
+        20,
+        80
+      ],
+      "params": 0,
+      "trainable_params": 0,
+      "trainable": true,
+      "supports_masking": true,
+      "inbound": [
+        "CombineLSTMs",
+        "CombineLSTMs"
+      ],
+      "config": {
+        "use_scale": false,
+        "score_mode": "dot",
+        "dropout": 0.0,
+        "trainable": true
+      }
+    },
+    {
+      "name": "FlattenUser",
+      "class": "keras.src.layers.reshaping.flatten.Flatten",
+      "output_shape": [
+        null,
+        64
+      ],
+      "params": 0,
+      "trainable_params": 0,
+      "trainable": true,
+      "supports_masking": false,
+      "inbound": [
+        "UserEmbedding"
+      ],
+      "config": {
+        "trainable": true,
+        "data_format": "channels_last"
+      }
+    },
+    {
+      "name": "AttentionPooling",
+      "class": "keras.src.layers.pooling.global_average_pooling1d.GlobalAveragePooling1D",
+      "output_shape": [
+        null,
+        80
+      ],
+      "params": 0,
+      "trainable_params": 0,
+      "trainable": true,
+      "supports_masking": true,
+      "inbound": [
+        "Attention",
+        "convert_to_tensor"
+      ],
+      "config": {
+        "trainable": true,
+        "data_format": "channels_last",
+        "keepdims": false
+      }
+    },
+    {
+      "name": "Combine_NCF_LSTM",
+      "class": "keras.src.layers.merging.concatenate.Concatenate",
+      "output_shape": [
+        null,
+        144
+      ],
+      "params": 0,
+      "trainable_params": 0,
+      "trainable": true,
+      "supports_masking": true,
+      "inbound": [
+        "FlattenUser",
+        "AttentionPooling"
+      ],
+      "config": {
+        "axis": -1,
+        "trainable": true
+      }
+    },
+    {
+      "name": "Dense_1",
+      "class": "keras.src.layers.core.dense.Dense",
+      "output_shape": [
+        null,
+        128
+      ],
+      "params": 18560,
+      "trainable_params": 18560,
+      "trainable": true,
+      "supports_masking": true,
+      "inbound": [
+        "Combine_NCF_LSTM"
+      ],
+      "config": {
+        "units": 128,
+        "activation": "relu",
+        "trainable": true,
+        "use_bias": true
+      }
+    },
+    {
+      "name": "Dense_2",
+      "class": "keras.src.layers.core.dense.Dense",
+      "output_shape": [
+        null,
+        64
+      ],
+      "params": 8256,
+      "trainable_params": 8256,
+      "trainable": true,
+      "supports_masking": true,
+      "inbound": [
+        "Dense_1"
+      ],
+      "config": {
+        "units": 64,
+        "activation": "relu",
+        "trainable": true,
+        "use_bias": true
+      }
+    },
+    {
+      "name": "Output",
+      "class": "keras.src.layers.core.dense.Dense",
+      "output_shape": [
+        null,
+        3707
+      ],
+      "params": 240955,
+      "trainable_params": 240955,
+      "trainable": true,
+      "supports_masking": true,
+      "inbound": [
+        "Dense_2"
+      ],
+      "config": {
+        "units": 3707,
+        "activation": "softmax",
+        "trainable": true,
+        "use_bias": true
+      }
+    }
+  ]
+}
