@@ -1,0 +1,368 @@
+{
+  "seed": 0,
+  "strategies": {
+    "random": {
+      "label": "Random",
+      "newly_acquired_overall": {
+        "n": 78000,
+        "mean_popularity_percentile": 81.73682282369546,
+        "median_popularity_percentile": 87.81705342687533,
+        "pct_in_bottom_50": 7.608974358974359,
+        "pct_in_bottom_25": 1.1128205128205126,
+        "pct_in_top_10": 44.51025641025641,
+        "median_target_frequency": 634.0,
+        "mean_log10_frequency": 2.737791938524351,
+        "distinct_items": 3243
+      },
+      "final_labeled_set": {
+        "n": 80000,
+        "mean_popularity_percentile": 81.74223961144091,
+        "median_popularity_percentile": 87.81705342687533,
+        "pct_in_bottom_50": 7.6125,
+        "pct_in_bottom_25": 1.115,
+        "pct_in_top_10": 44.529999999999994,
+        "median_target_frequency": 634.0,
+        "mean_log10_frequency": 2.738014124746496,
+        "distinct_items": 3246
+      },
+      "per_round_newly_acquired": [
+        {
+          "budget": 5000,
+          "n": 3000,
+          "mean_popularity_percentile": 81.58864004317324,
+          "median_popularity_percentile": 87.47976254722073,
+          "pct_in_bottom_50": 7.199999999999999,
+          "pct_in_bottom_25": 1.3666666666666667,
+          "pct_in_top_10": 44.43333333333334,
+          "median_target_frequency": 622.5,
+          "mean_log10_frequency": 2.7334973970054133,
+          "distinct_items": 1420
+        },
+        {
+          "budget": 10000,
+          "n": 5000,
+          "mean_popularity_percentile": 81.6789422558014,
+          "median_popularity_percentile": 87.73610361575822,
+          "pct_in_bottom_50": 7.26,
+          "pct_in_bottom_25": 1.16,
+          "pct_in_top_10": 44.32,
+          "median_target_frequency": 631.0,
+          "mean_log10_frequency": 2.737894885851163,
+          "distinct_items": 1798
+        },
+        {
+          "budget": 20000,
+          "n": 10000,
+          "mean_popularity_percentile": 81.75286832164059,
+          "median_popularity_percentile": 87.81705342687533,
+          "pct_in_bottom_50": 7.6,
+          "pct_in_bottom_25": 1.0699999999999998,
+          "pct_in_top_10": 44.51,
+          "median_target_frequency": 634.0,
+          "mean_log10_frequency": 2.7385828578813225,
+          "distinct_items": 2266
+        },
+        {
+          "budget": 40000,
+          "n": 20000,
+          "mean_popularity_percentile": 81.50464112250404,
+          "median_popularity_percentile": 87.52023745277928,
+          "pct_in_bottom_50": 7.88,
+          "pct_in_bottom_25": 1.11,
+          "pct_in_top_10": 43.635000000000005,
+          "median_target_frequency": 624.0,
+          "mean_log10_frequency": 2.731651097288283,
+          "distinct_items": 2706
+        },
+        {
+          "budget": 80000,
+          "n": 40000,
+          "mean_popularity_percentile": 81.86725107933081,
+          "median_popularity_percentile": 88.00593631948192,
+          "pct_in_bottom_50": 7.55,
+          "pct_in_bottom_25": 1.0999999999999999,
+          "pct_in_top_10": 44.9775,
+          "median_target_frequency": 640.0,
+          "mean_log10_frequency": 2.740973851501211,
+          "distinct_items": 3008
+        }
+      ],
+      "max_hr_drift_pp": 0.0
+    },
+    "entropy": {
+      "label": "Entropy",
+      "newly_acquired_overall": {
+        "n": 78000,
+        "mean_popularity_percentile": 76.73109441377115,
+        "median_popularity_percentile": 82.23151645979493,
+        "pct_in_bottom_50": 12.124358974358975,
+        "pct_in_bottom_25": 2.085897435897436,
+        "pct_in_top_10": 33.491025641025644,
+        "median_target_frequency": 467.0,
+        "mean_log10_frequency": 2.620896593755739,
+        "distinct_items": 3422
+      },
+      "final_labeled_set": {
+        "n": 80000,
+        "mean_popularity_percentile": 76.8616544117647,
+        "median_popularity_percentile": 82.4203993524015,
+        "pct_in_bottom_50": 12.015,
+        "pct_in_bottom_25": 2.0637499999999998,
+        "pct_in_top_10": 33.78625,
+        "median_target_frequency": 469.0,
+        "mean_log10_frequency": 2.6240411635970986,
+        "distinct_items": 3423
+      },
+      "per_round_newly_acquired": [
+        {
+          "budget": 5000,
+          "n": 3000,
+          "mean_popularity_percentile": 82.8482011153085,
+          "median_popularity_percentile": 90.63680518078792,
+          "pct_in_bottom_50": 8.533333333333333,
+          "pct_in_bottom_25": 1.7000000000000002,
+          "pct_in_top_10": 51.76666666666667,
+          "median_target_frequency": 747.0,
+          "mean_log10_frequency": 2.7986037771486934,
+          "distinct_items": 1254
+        },
+        {
+          "budget": 10000,
+          "n": 5000,
+          "mean_popularity_percentile": 80.60297895304912,
+          "median_popularity_percentile": 86.52185644900162,
+          "pct_in_bottom_50": 8.66,
+          "pct_in_bottom_25": 1.58,
+          "pct_in_top_10": 42.6,
+          "median_target_frequency": 589.0,
+          "mean_log10_frequency": 2.71814942515553,
+          "distinct_items": 1833
+        },
+        {
+          "budget": 20000,
+          "n": 10000,
+          "mean_popularity_percentile": 74.76199136535348,
+          "median_popularity_percentile": 79.2768483540205,
+          "pct_in_bottom_50": 13.750000000000002,
+          "pct_in_bottom_25": 2.2800000000000002,
+          "pct_in_top_10": 30.020000000000003,
+          "median_target_frequency": 410.5,
+          "mean_log10_frequency": 2.5821881240746163,
+          "distinct_items": 2542
+        },
+        {
+          "budget": 40000,
+          "n": 20000,
+          "mean_popularity_percentile": 77.61470453318942,
+          "median_popularity_percentile": 83.28386400431732,
+          "pct_in_bottom_50": 11.020000000000001,
+          "pct_in_bottom_25": 1.7850000000000001,
+          "pct_in_top_10": 33.87,
+          "median_target_frequency": 493.0,
+          "mean_log10_frequency": 2.635178935458155,
+          "distinct_items": 2875
+        },
+        {
+          "budget": 80000,
+          "n": 40000,
+          "mean_popularity_percentile": 75.83879654614138,
+          "median_popularity_percentile": 81.12520237452779,
+          "pct_in_bottom_50": 12.9725,
+          "pct_in_bottom_25": 2.2800000000000002,
+          "pct_in_top_10": 31.66,
+          "median_target_frequency": 447.0,
+          "mean_log10_frequency": 2.5979478976453656,
+          "distinct_items": 3223
+        }
+      ],
+      "max_hr_drift_pp": 0.0
+    },
+    "margin": {
+      "label": "Margin",
+      "newly_acquired_overall": {
+        "n": 78000,
+        "mean_popularity_percentile": 74.66520403503674,
+        "median_popularity_percentile": 79.31732325957907,
+        "pct_in_bottom_50": 13.851282051282052,
+        "pct_in_bottom_25": 2.2615384615384615,
+        "pct_in_top_10": 29.110256410256408,
+        "median_target_frequency": 411.0,
+        "mean_log10_frequency": 2.5725637242716592,
+        "distinct_items": 3420
+      },
+      "final_labeled_set": {
+        "n": 80000,
+        "mean_popularity_percentile": 74.84741129249865,
+        "median_popularity_percentile": 79.5601726929304,
+        "pct_in_bottom_50": 13.69875,
+        "pct_in_bottom_25": 2.235,
+        "pct_in_top_10": 29.515,
+        "median_target_frequency": 414.0,
+        "mean_log10_frequency": 2.5769166158501213,
+        "distinct_items": 3422
+      },
+      "per_round_newly_acquired": [
+        {
+          "budget": 5000,
+          "n": 3000,
+          "mean_popularity_percentile": 82.95867961863645,
+          "median_popularity_percentile": 90.74473826227738,
+          "pct_in_bottom_50": 8.366666666666667,
+          "pct_in_bottom_25": 1.7000000000000002,
+          "pct_in_top_10": 51.9,
+          "median_target_frequency": 751.0,
+          "mean_log10_frequency": 2.8016857122568104,
+          "distinct_items": 1258
+        },
+        {
+          "budget": 10000,
+          "n": 5000,
+          "mean_popularity_percentile": 82.03560712358338,
+          "median_popularity_percentile": 88.00593631948192,
+          "pct_in_bottom_50": 7.02,
+          "pct_in_bottom_25": 0.88,
+          "pct_in_top_10": 44.84,
+          "median_target_frequency": 640.0,
+          "mean_log10_frequency": 2.745510888367541,
+          "distinct_items": 1770
+        },
+        {
+          "budget": 20000,
+          "n": 10000,
+          "mean_popularity_percentile": 75.6142687533729,
+          "median_popularity_percentile": 80.41014570966001,
+          "pct_in_bottom_50": 12.57,
+          "pct_in_bottom_25": 1.97,
+          "pct_in_top_10": 30.06,
+          "median_target_frequency": 432.0,
+          "mean_log10_frequency": 2.5893268157311957,
+          "distinct_items": 2501
+        },
+        {
+          "budget": 40000,
+          "n": 20000,
+          "mean_popularity_percentile": 75.27283998920669,
+          "median_popularity_percentile": 80.20777118186724,
+          "pct_in_bottom_50": 13.205,
+          "pct_in_bottom_25": 2.1,
+          "pct_in_top_10": 29.695,
+          "median_target_frequency": 424.0,
+          "mean_log10_frequency": 2.5838973659150457,
+          "distinct_items": 2940
+        },
+        {
+          "budget": 80000,
+          "n": 40000,
+          "mean_popularity_percentile": 72.58080882352942,
+          "median_popularity_percentile": 76.69994603345926,
+          "pct_in_bottom_50": 15.76,
+          "pct_in_bottom_25": 2.63,
+          "pct_in_top_10": 24.905,
+          "median_target_frequency": 365.0,
+          "mean_log10_frequency": 2.52390358597421,
+          "distinct_items": 3289
+        }
+      ],
+      "max_hr_drift_pp": 0.0
+    },
+    "entropy_random": {
+      "label": "Entropy+Random",
+      "newly_acquired_overall": {
+        "n": 78000,
+        "mean_popularity_percentile": 77.5059307844521,
+        "median_popularity_percentile": 83.1219643820831,
+        "pct_in_bottom_50": 11.062820512820513,
+        "pct_in_bottom_25": 1.8282051282051281,
+        "pct_in_top_10": 34.11794871794872,
+        "median_target_frequency": 488.0,
+        "mean_log10_frequency": 2.634603132893819,
+        "distinct_items": 3391
+      },
+      "final_labeled_set": {
+        "n": 80000,
+        "mean_popularity_percentile": 77.61711987317864,
+        "median_popularity_percentile": 83.22989746357258,
+        "pct_in_bottom_50": 10.979999999999999,
+        "pct_in_bottom_25": 1.8124999999999998,
+        "pct_in_top_10": 34.3975,
+        "median_target_frequency": 490.0,
+        "mean_log10_frequency": 2.6374050392567265,
+        "distinct_items": 3392
+      },
+      "per_round_newly_acquired": [
+        {
+          "budget": 5000,
+          "n": 3000,
+          "mean_popularity_percentile": 76.94493613959347,
+          "median_popularity_percentile": 83.22989746357258,
+          "pct_in_bottom_50": 13.166666666666666,
+          "pct_in_bottom_25": 2.666666666666667,
+          "pct_in_top_10": 37.93333333333334,
+          "median_target_frequency": 490.0,
+          "mean_log10_frequency": 2.6477949407318295,
+          "distinct_items": 1478
+        },
+        {
+          "budget": 10000,
+          "n": 5000,
+          "mean_popularity_percentile": 76.4554128440367,
+          "median_popularity_percentile": 82.15056664867782,
+          "pct_in_bottom_50": 12.5,
+          "pct_in_bottom_25": 1.9800000000000002,
+          "pct_in_top_10": 33.46,
+          "median_target_frequency": 467.0,
+          "mean_log10_frequency": 2.6177381326489195,
+          "distinct_items": 2001
+        },
+        {
+          "budget": 20000,
+          "n": 10000,
+          "mean_popularity_percentile": 77.0714355099838,
+          "median_popularity_percentile": 82.09660010793309,
+          "pct_in_bottom_50": 11.19,
+          "pct_in_bottom_25": 1.7399999999999998,
+          "pct_in_top_10": 32.800000000000004,
+          "median_target_frequency": 467.0,
+          "mean_log10_frequency": 2.6229318478219277,
+          "distinct_items": 2470
+        },
+        {
+          "budget": 40000,
+          "n": 20000,
+          "mean_popularity_percentile": 76.68107663248786,
+          "median_popularity_percentile": 81.93470048569887,
+          "pct_in_bottom_50": 11.924999999999999,
+          "pct_in_bottom_25": 1.865,
+          "pct_in_top_10": 32.915,
+          "median_target_frequency": 463.0,
+          "mean_log10_frequency": 2.6197596042021627,
+          "distinct_items": 2921
+        },
+        {
+          "budget": 80000,
+          "n": 40000,
+          "mean_popularity_percentile": 78.20037101996762,
+          "median_popularity_percentile": 83.93146249325419,
+          "pct_in_bottom_50": 10.2625,
+          "pct_in_bottom_25": 1.7500000000000002,
+          "pct_in_top_10": 34.845,
+          "median_target_frequency": 510.0,
+          "mean_log10_frequency": 2.646061457950381,
+          "distinct_items": 3168
+        }
+      ],
+      "max_hr_drift_pp": 0.0
+    }
+  },
+  "pool_reference": {
+    "n": 982089,
+    "mean_popularity_percentile": 81.68149137716158,
+    "median_popularity_percentile": 87.79007015650296,
+    "pct_in_bottom_50": 7.603587862199862,
+    "pct_in_bottom_25": 1.1392042880024111,
+    "pct_in_top_10": 44.40127116788804,
+    "median_target_frequency": 634.0,
+    "mean_log10_frequency": 2.736545823423245,
+    "distinct_items": 3700
+  }
+}

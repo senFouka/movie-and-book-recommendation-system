@@ -1,0 +1,36 @@
+[
+  {
+    "strategy": "random",
+    "run_seed": 0,
+    "round": 0,
+    "n_labeled": 2000,
+    "pct_of_pool": 0.204,
+    "distinct_users": 1463,
+    "HR@10": 0.3336092715231788,
+    "NDCG@10": 0.17629378634285933,
+    "mean_rank": 31.274337748344372,
+    "pct_of_ceiling": 42.69,
+    "epochs_run": 6,
+    "train_sec": 8.7,
+    "score_sec": 0.0,
+    "eval_sec": 1.1,
+    "elapsed_total_sec": 9.8
+  },
+  {
+    "strategy": "random",
+    "run_seed": 0,
+    "round": 1,
+    "n_labeled": 80000,
+    "pct_of_pool": 8.146,
+    "distinct_users": 5870,
+    "HR@10": 0.5829470198675497,
+    "NDCG@10": 0.34997192085946227,
+    "mean_rank": 15.290397350993377,
+    "pct_of_ceiling": 74.6,
+    "epochs_run": 8,
+    "train_sec": 76.3,
+    "score_sec": 0.0,
+    "eval_sec": 1.0,
+    "elapsed_total_sec": 87.1
+  }
+]

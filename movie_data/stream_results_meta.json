@@ -1,0 +1,23 @@
+{
+  "bootstrap_train_size": 874177,
+  "bootstrap_sec": 862.7,
+  "bootstrap_past_probe_HR@10": 0.8877,
+  "n_chunks": 20,
+  "chunk_size": 5000,
+  "online_lr": 0.0001,
+  "replay_ratio": 1.0,
+  "retrain_at_chunks": [
+    10
+  ],
+  "retrain_sample": null,
+  "total_sec": 1915.6,
+  "caveats": [
+    "Transductive item vocabulary: the item encoder was fit on the full dataset, so items appearing only in the stream already have embeddings. Impact is small (0.09% of stream interactions are on items unseen in the past).",
+    "The stream is heavy-user dominated: 100,021 interactions from 1,209 users (~83 each). Conclusions apply to adaptation for active users.",
+    "Arm d (retrain) performs ONE full retrain from scratch at the stream midpoint (chunk 10) on all data seen so far (~950k sequences). An earlier subsampled design (3 x 300k) was rejected during the pilot: retraining on 300k yields a WEAKER model than the 874k bootstrap, so it measured downgrade, not upper bound.",
+    "Bootstrap variance is unmeasured: one bootstrap model is shared by all arms and all seeds. Update seeds vary only the incremental arms.",
+    "Adam optimizer state is carried across chunks for the incremental arms, matching a real deployment rather than resetting per chunk.",
+    "Prequential test-then-train: every chunk is evaluated before it is trained on, so the protocol is leak-free by construction.",
+    "Arm b (online) has no stochastic component under this implementation: weight initialization, batch shuffling, and the update data are all fixed, and the run seed feeds only the replay sampler. Its three seeds are therefore identical replicates (measured sd = 0.000pp), so the -0.27pp result is a SINGLE observation, not a 3-seed mean, and carries no error bar. Arm c (replay) is genuinely stochastic (sd = 0.111pp across seeds)."
+  ]
+}

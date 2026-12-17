@@ -1,0 +1,24 @@
+{
+  "bootstrap_train_size": 200000,
+  "bootstrap_sec": 194.6,
+  "bootstrap_past_probe_HR@10": 0.8129,
+  "n_chunks": 5,
+  "chunk_size": 5000,
+  "online_lr": 0.0001,
+  "replay_ratio": 1.0,
+  "retrain_at_chunks": [
+    5,
+    10,
+    15
+  ],
+  "retrain_sample": 300000,
+  "total_sec": 212.0,
+  "caveats": [
+    "Transductive item vocabulary: the item encoder was fit on the full dataset, so items appearing only in the stream already have embeddings. Impact is small (0.09% of stream interactions are on items unseen in the past).",
+    "The stream is heavy-user dominated: 100,021 interactions from 1,209 users (~83 each). Conclusions apply to adaptation for active users.",
+    "Arm d (retrain) is subsampled to 300k of history-so-far, so it is an upper REFERENCE, not a true upper bound. Three full retrains would cost ~45 min.",
+    "Bootstrap variance is unmeasured: one bootstrap model is shared by all arms and all seeds. Update seeds vary only the incremental arms.",
+    "Adam optimizer state is carried across chunks for the incremental arms, matching a real deployment rather than resetting per chunk.",
+    "Prequential test-then-train: every chunk is evaluated before it is trained on, so the protocol is leak-free by construction."
+  ]
+}

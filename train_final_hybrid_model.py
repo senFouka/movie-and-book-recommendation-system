@@ -206,6 +206,99 @@ def verify_content_alignment(domain, data, model, item_seq_input, X_item_sample)
     print(f"موقعیت‌های پدینگ در این دنباله: {n_pad} (ویژگی محتوایی صفر و ماسک‌شده)")
 
 
+
+# ---------------------------------------------------------------------------
+def build_hybrid_model(domain, data, n_users, n_items, n_time_features,
+                       max_sequence_length, use_content):
+    """معماری نهایی (NCF + Dual-LSTM + Masked-Attention [+ شاخه محتوا]) را می‌سازد.
+
+    این تابع صرفاً از دل main() بیرون کشیده شده تا اسکریپت‌های دیگر (مثل آزمایش
+    یادگیری فعال) بتوانند دقیقاً همین معماری را بسازند و نسخه دوم و واگرا نداشته باشیم.
+    هیچ تغییری در معماری، ابعاد، مقداردهی اولیه یا ترتیب لایه‌ها داده نشده است.
+
+    خروجی: (model, item_seq_input, content_desc)
+    """
+    print("\n--- ۳. ساخت معماری نهایی (NCF + Dual-LSTM + Masked-Attention) ---")
+    
+    USER_EMBEDDING_SIZE = 64
+    ITEM_EMBEDDING_SIZE = 64
+    TIME_EMBEDDING_SIZE = 16
+    LSTM_UNITS_ITEM = 64
+    LSTM_UNITS_TIME = 16
+
+    # --- تعریف ۳ ورودی ---
+    user_input = Input(shape=(1,), name='UserInput')
+    item_seq_input = Input(shape=(max_sequence_length,), name='ItemSequenceInput')
+    time_seq_input = Input(shape=(max_sequence_length,), name='TimeSequenceInput')
+
+    # --- شاخه ۱: NCF (سلیقه کلی کاربر) ---
+    user_embedding_layer = Embedding(input_dim=n_users, output_dim=USER_EMBEDDING_SIZE, name='UserEmbedding')
+    user_vec = Flatten(name='FlattenUser')(user_embedding_layer(user_input))
+
+    # --- شاخه ۲: رفتار ترتیبی (LSTM + Time + Attention) ---
+    # بخش آیتم
+    item_embedding_layer = Embedding(input_dim=n_items, output_dim=ITEM_EMBEDDING_SIZE, name='ItemEmbedding', mask_zero=True)
+    item_seq_embedding = item_embedding_layer(item_seq_input)
+    lstm_item_out = LSTM(LSTM_UNITS_ITEM, return_sequences=True, use_cudnn=False, name='LSTM_Item')(item_seq_embedding)
+
+    # بخش زمان
+    time_embedding_layer = Embedding(input_dim=n_time_features, output_dim=TIME_EMBEDDING_SIZE, name='TimeEmbedding', mask_zero=True)
+    time_seq_embedding = time_embedding_layer(time_seq_input)
+    lstm_time_out = LSTM(LSTM_UNITS_TIME, return_sequences=True, use_cudnn=False, name='LSTM_Time')(time_seq_embedding)
+
+    # ادغام خروجی‌های LSTM (ماسک‌ها حفظ می‌شوند)
+    combined_lstm_out = Concatenate(axis=2, name='CombineLSTMs')([lstm_item_out, lstm_time_out])
+
+    # اعمال Attention روی داده‌های تمیز
+    attention_out = Attention(name='Attention')([combined_lstm_out, combined_lstm_out])
+    # خلاصه کردن خروجی Attention به یک بردار
+    context_vec = GlobalAveragePooling1D(name='AttentionPooling')(attention_out)
+
+    # --- شاخه ۳: محتوای آیتم (ژانر برای فیلم / نویسنده برای کتاب) ---
+    content_vec, content_desc = (None, None)
+    if use_content:
+        content_vec, content_desc = build_content_branch(
+            domain, data, item_seq_input, n_items, max_sequence_length
+        )
+    else:
+        print("شاخه محتوا غیرفعال است (USE_CONTENT=False) — مدل پایه.")
+
+    # --- ادغام نهایی (کلیدی‌ترین بخش) ---
+    # ترکیب سلیقه کلی (NCF) + رفتار اخیر (LSTM+Attention) [+ محتوای آیتم]
+    branches = [user_vec, context_vec]
+    if content_vec is not None:
+        branches.append(content_vec)
+    final_combined_vec = Concatenate(name='Combine_NCF_LSTM')(branches)
+
+    # --- شبکه MLP نهایی ---
+    dense_1 = Dense(128, activation='relu', name='Dense_1')(final_combined_vec)
+    dense_2 = Dense(64, activation='relu', name='Dense_2')(dense_1)
+    output = Dense(n_items, activation='softmax', name='Output')(dense_2)
+
+    # --- ساخت مدل نهایی ---
+    model = Model(
+        inputs=[user_input, item_seq_input, time_seq_input],
+        outputs=output,
+        name='Final_Hybrid_Content_Model' if content_vec is not None else 'Final_Hybrid_Model'
+    )
+    model.summary()
+
+    total_params = int(model.count_params())
+    trainable_params = int(sum(np.prod(w.shape) for w in model.trainable_weights))
+    non_trainable_params = total_params - trainable_params
+    print("\n--- ۳.۱ خلاصه پارامترها ---")
+    print(f"شاخه محتوا: {'فعال — ' + content_desc if content_vec is not None else 'غیرفعال'}")
+    print(f"ورودی‌های مدل: {[t.name for t in model.inputs]}")
+    print(f"بردار ادغام‌شده نهایی: {final_combined_vec.shape[-1]} بعد "
+          f"({' + '.join(str(b.shape[-1]) for b in branches)})")
+    print(f"مجموع پارامترها: {total_params:,}")
+    print(f"  پارامترهای آموزش‌پذیر: {trainable_params:,}")
+    print(f"  پارامترهای ثابت (جدول جست‌وجوی محتوا): {non_trainable_params:,}")
+
+    return model, item_seq_input, content_desc
+
+
+
 def main(domain, summary_only=False, content_override=None):
     # تکرارپذیری: بذر یکسان برای python/numpy/tensorflow
     py_random.seed(SEED)
@@ -271,84 +364,12 @@ def main(domain, summary_only=False, content_override=None):
     print("مجموعه تست فقط برای ارزیابی نهایی استفاده می‌شود و به fit() داده نمی‌شود.")
 
 
-    print("\n--- ۳. ساخت معماری نهایی (NCF + Dual-LSTM + Masked-Attention) ---")
-    
-    USER_EMBEDDING_SIZE = 64
-    ITEM_EMBEDDING_SIZE = 64
-    TIME_EMBEDDING_SIZE = 16
-    LSTM_UNITS_ITEM = 64
-    LSTM_UNITS_TIME = 16
-
-    # --- تعریف ۳ ورودی ---
-    user_input = Input(shape=(1,), name='UserInput')
-    item_seq_input = Input(shape=(MAX_SEQUENCE_LENGTH,), name='ItemSequenceInput')
-    time_seq_input = Input(shape=(MAX_SEQUENCE_LENGTH,), name='TimeSequenceInput')
-
-    # --- شاخه ۱: NCF (سلیقه کلی کاربر) ---
-    user_embedding_layer = Embedding(input_dim=n_users, output_dim=USER_EMBEDDING_SIZE, name='UserEmbedding')
-    user_vec = Flatten(name='FlattenUser')(user_embedding_layer(user_input))
-
-    # --- شاخه ۲: رفتار ترتیبی (LSTM + Time + Attention) ---
-    # بخش آیتم
-    item_embedding_layer = Embedding(input_dim=n_items, output_dim=ITEM_EMBEDDING_SIZE, name='ItemEmbedding', mask_zero=True)
-    item_seq_embedding = item_embedding_layer(item_seq_input)
-    lstm_item_out = LSTM(LSTM_UNITS_ITEM, return_sequences=True, use_cudnn=False, name='LSTM_Item')(item_seq_embedding)
-
-    # بخش زمان
-    time_embedding_layer = Embedding(input_dim=n_time_features, output_dim=TIME_EMBEDDING_SIZE, name='TimeEmbedding', mask_zero=True)
-    time_seq_embedding = time_embedding_layer(time_seq_input)
-    lstm_time_out = LSTM(LSTM_UNITS_TIME, return_sequences=True, use_cudnn=False, name='LSTM_Time')(time_seq_embedding)
-
-    # ادغام خروجی‌های LSTM (ماسک‌ها حفظ می‌شوند)
-    combined_lstm_out = Concatenate(axis=2, name='CombineLSTMs')([lstm_item_out, lstm_time_out])
-
-    # اعمال Attention روی داده‌های تمیز
-    attention_out = Attention(name='Attention')([combined_lstm_out, combined_lstm_out])
-    # خلاصه کردن خروجی Attention به یک بردار
-    context_vec = GlobalAveragePooling1D(name='AttentionPooling')(attention_out)
-
-    # --- شاخه ۳: محتوای آیتم (ژانر برای فیلم / نویسنده برای کتاب) ---
-    content_vec, content_desc = (None, None)
-    if use_content:
-        content_vec, content_desc = build_content_branch(
-            domain, data, item_seq_input, n_items, MAX_SEQUENCE_LENGTH
-        )
-    else:
-        print("شاخه محتوا غیرفعال است (USE_CONTENT=False) — مدل پایه.")
-
-    # --- ادغام نهایی (کلیدی‌ترین بخش) ---
-    # ترکیب سلیقه کلی (NCF) + رفتار اخیر (LSTM+Attention) [+ محتوای آیتم]
-    branches = [user_vec, context_vec]
-    if content_vec is not None:
-        branches.append(content_vec)
-    final_combined_vec = Concatenate(name='Combine_NCF_LSTM')(branches)
-
-    # --- شبکه MLP نهایی ---
-    dense_1 = Dense(128, activation='relu', name='Dense_1')(final_combined_vec)
-    dense_2 = Dense(64, activation='relu', name='Dense_2')(dense_1)
-    output = Dense(n_items, activation='softmax', name='Output')(dense_2)
-
-    # --- ساخت مدل نهایی ---
-    model = Model(
-        inputs=[user_input, item_seq_input, time_seq_input],
-        outputs=output,
-        name='Final_Hybrid_Content_Model' if content_vec is not None else 'Final_Hybrid_Model'
+    model, item_seq_input, content_desc = build_hybrid_model(
+        domain, data, n_users, n_items, n_time_features,
+        MAX_SEQUENCE_LENGTH, use_content
     )
-    model.summary()
 
-    total_params = int(model.count_params())
-    trainable_params = int(sum(np.prod(w.shape) for w in model.trainable_weights))
-    non_trainable_params = total_params - trainable_params
-    print("\n--- ۳.۱ خلاصه پارامترها ---")
-    print(f"شاخه محتوا: {'فعال — ' + content_desc if content_vec is not None else 'غیرفعال'}")
-    print(f"ورودی‌های مدل: {[t.name for t in model.inputs]}")
-    print(f"بردار ادغام‌شده نهایی: {final_combined_vec.shape[-1]} بعد "
-          f"({' + '.join(str(b.shape[-1]) for b in branches)})")
-    print(f"مجموع پارامترها: {total_params:,}")
-    print(f"  پارامترهای آموزش‌پذیر: {trainable_params:,}")
-    print(f"  پارامترهای ثابت (جدول جست‌وجوی محتوا): {non_trainable_params:,}")
-
-    if content_vec is not None:
+    if content_desc is not None:
         verify_content_alignment(domain, data, model, item_seq_input, X_item_test[:64])
 
     if summary_only:
@@ -471,7 +492,7 @@ def main(domain, summary_only=False, content_override=None):
 
     print("\n" + "=" * 55)
     print(f"  دامنه: {domain.upper()}  (ارزیابی فقط روی مجموعه تست)")
-    print(f"  شاخه محتوا: {'فعال (' + content_desc + ')' if content_vec is not None else 'غیرفعال'}")
+    print(f"  شاخه محتوا: {'فعال (' + content_desc + ')' if content_desc is not None else 'غیرفعال'}")
     print(f"  اندازه‌ها → train: {len(y_train)} | val: {len(y_val)} | test: {n_test}")
     print(f"  HR@10     (NCF Protocol, 1 vs {NUM_NEG}): {hr10   * 100:.2f}%")
     print(f"  NDCG@10   (NCF Protocol, 1 vs {NUM_NEG}): {ndcg10 * 100:.2f}%")

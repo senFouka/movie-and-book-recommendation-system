@@ -17,6 +17,7 @@ import scipy.sparse as sp
 import sys
 import os
 import json
+import contextlib
 
 # روی ویندوز اگر خروجی به فایل/pipe هدایت شود، پایتون از cp1252 استفاده می‌کند
 # و چاپ متن فارسی با UnicodeEncodeError کرش می‌کند. اجباراً UTF-8 می‌کنیم.
@@ -224,6 +225,50 @@ class BeyondAccuracy:
 
 
 # ----------------------------------------------------------------------------
+# اجبار لایه‌های بازگشتی به کرنل عمومی (غیر cuDNN) پس از بارگذاری مدل
+# ----------------------------------------------------------------------------
+def force_generic_rnn_kernel(model):
+    """همه لایه‌های بازگشتی مدلِ بارگذاری‌شده را روی مسیر غیر cuDNN تنظیم می‌کند.
+
+    دنباله‌ها با padding='pre' (چپ‌چین) ساخته شده‌اند و کرنل سریع cuDNN فقط ماسکِ
+    دنباله‌های راست‌چین را می‌پذیرد؛ در غیر این صورت روی GPU با خطای
+    «RNN mask that does not correspond to right-padded sequences» کرش می‌کند.
+    مدل با use_cudnn=False آموزش دیده، اما این پرچم لزوماً در فایل .keras
+    سریالایز نمی‌شود و ممکن است پس از load_model دوباره به 'auto' برگردد.
+
+    فقط مسیر اجرای کرنل عوض می‌شود؛ معماری، وزن‌ها و خروجی عددی دست‌نخورده می‌مانند.
+    خروجی: (ok, patched, failed) که ok یعنی هیچ لایه بازگشتیِ وصله‌نشده‌ای نماند.
+    """
+    patched, failed, seen = [], [], set()
+
+    def walk(layer):
+        if id(layer) in seen:
+            return
+        seen.add(id(layer))
+
+        # زیرلایه‌ها (مدل تودرتو) و لایه‌های پیچیده‌شده مثل Bidirectional/TimeDistributed
+        for sub in list(getattr(layer, 'layers', []) or []):
+            walk(sub)
+        for attr in ('layer', 'forward_layer', 'backward_layer'):
+            sub = getattr(layer, attr, None)
+            if isinstance(sub, tf.keras.layers.Layer):
+                walk(sub)
+
+        is_recurrent = isinstance(layer, tf.keras.layers.RNN) or hasattr(layer, 'use_cudnn')
+        if not is_recurrent:
+            return
+        if hasattr(layer, 'use_cudnn'):
+            layer.use_cudnn = False
+            patched.append(layer.name)
+        else:
+            # نسخه‌ای از Keras که این پرچم را ندارد ⇒ وصله ممکن نیست
+            failed.append(layer.name)
+
+    walk(model)
+    return (not failed), patched, failed
+
+
+# ----------------------------------------------------------------------------
 def main(domain, variant=''):
     # variant='' → مدل پایه؛ variant='content' → مدل دارای شاخه محتوا
     suffix = f'_{variant}' if variant else ''
@@ -258,6 +303,18 @@ def main(domain, variant=''):
 
     model = tf.keras.models.load_model(model_file, compile=False)
     print(f"مدل از '{model_file}' بارگذاری شد.")
+
+    # دنباله‌ها چپ‌چین‌اند ⇒ کرنل cuDNN روی GPU چنین ماسکی را رد می‌کند.
+    rnn_ok, rnn_patched, rnn_failed = force_generic_rnn_kernel(model)
+    if rnn_patched:
+        print(f"کرنل عمومی (غیر cuDNN) برای لایه‌های بازگشتی فعال شد: {', '.join(rnn_patched)}")
+    if not rnn_ok:
+        print(f"هشدار: لایه‌های بازگشتی {', '.join(rnn_failed)} پرچم use_cudnn ندارند؛ "
+              "پیش‌بینی روی CPU اجرا می‌شود (نتایج عددی یکسان، فقط کندتر).")
+
+    def predict_scope():
+        # حالت عادی: قرارگیری پیش‌فرض (GPU). حالت پشتیبان: اجبار به CPU.
+        return contextlib.nullcontext() if rnn_ok else tf.device('/CPU:0')
 
     item_emb = model.get_layer('ItemEmbedding').get_weights()[0]  # (n_items, d)
     emb_norm = np.linalg.norm(item_emb, axis=1, keepdims=True)
@@ -316,10 +373,11 @@ def main(domain, variant=''):
     print(f"پیش‌بینی دسته‌ای برای {n_test} کاربر تست...")
     for start in range(0, n_test, EVAL_CHUNK):
         end = min(start + EVAL_CHUNK, n_test)
-        preds = model.predict(
-            [X_user_test[start:end], X_item_test[start:end], X_time_test[start:end]],
-            batch_size=PREDICT_BATCH, verbose=0
-        )
+        with predict_scope():
+            preds = model.predict(
+                [X_user_test[start:end], X_item_test[start:end], X_time_test[start:end]],
+                batch_size=PREDICT_BATCH, verbose=0
+            )
 
         # --- لیست پیشنهاد top-10 روی کل کاتالوگ (پدینگ حذف می‌شود) ---
         full = preds.copy()
